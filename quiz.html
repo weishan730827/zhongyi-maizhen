@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>自测题模式 - 知医邦 AI 中医脉诊</title>
+<style>
+* { box-sizing: border-box; }
+html, body {
+margin: 0; padding: 0;
+font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+min-height: 100vh;
+color: #1f2937;
+}
+.wrap { max-width: 720px; margin: 0 auto; padding: 32px 20px; }
+.header { text-align: center; margin-bottom: 24px; }
+.header h1 { font-size: 24px; margin: 0 0 6px 0; color: #065f46; }
+.header .sub { font-size: 13px; color: #6b7280; }
+.back-link {
+display: inline-block; font-size: 13px; color: #059669;
+text-decoration: none; margin-bottom: 8px;
+}
+.back-link:hover { text-decoration: underline; }
+
+/* Difficulty selector */
+.diff-bar {
+display: flex; gap: 8px; justify-content: center;
+margin-bottom: 20px; flex-wrap: wrap;
+}
+.diff-btn {
+border: 2px solid #6ee7b7; background: #fff;
+color: #047857; padding: 8px 20px; border-radius: 20px;
+font-size: 13px; font-weight: 600; cursor: pointer;
+transition: all 0.15s;
+}
+.diff-btn:hover { background: #d1fae5; }
+.diff-btn.active { background: #10b981; color: #fff; border-color: #059669; }
+
+/* Stats */
+.stats {
+display: flex; gap: 12px; justify-content: center;
+margin-bottom: 16px; flex-wrap: wrap;
+}
+.stat {
+background: #fff; border-radius: 8px; padding: 10px 16px;
+box-shadow: 0 1px 3px rgba(0,0,0,0.06); text-align: center;
+min-width: 80px;
+}
+.stat .val { font-size: 20px; font-weight: 700; color: #065f46; }
+.stat .lbl { font-size: 11px; color: #6b7280; margin-top: 2px; }
+
+/* Quiz card */
+.quiz-card {
+background: #fff; border-radius: 12px; padding: 24px;
+box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 14px;
+}
+.quiz-card .q-num {
+font-size: 12px; color: #059669; font-weight: 600;
+margin-bottom: 8px;
+}
+.quiz-card .question {
+font-size: 18px; font-weight: 700; color: #1f2937;
+margin-bottom: 16px; line-height: 1.5;
+}
+.quiz-card .options { display: flex; flex-direction: column; gap: 8px; }
+.quiz-card .option {
+border: 2px solid #e2e8f0; border-radius: 8px; padding: 12px 16px;
+font-size: 14px; cursor: pointer; transition: all 0.15s;
+background: #fff;
+}
+.quiz-card .option:hover { border-color: #10b981; background: #f0fdf4; }
+.quiz-card .option.chosen { border-color: #10b981; background: #d1fae5; }
+.quiz-card .option.correct { border-color: #10b981; background: #d1fae5; }
+.quiz-card .option.wrong { border-color: #ef4444; background: #fef2f2; }
+.quiz-card .option.locked { pointer-events: none; }
+
+.explanation {
+background: #fffbeb; border: 1px solid #fcd34d; border-radius: 8px;
+padding: 14px 16px; margin-top: 12px; font-size: 13px;
+color: #78350f; line-height: 1.7;
+}
+.explanation b { color: #92400e; }
+
+.next-btn {
+display: block; width: 100%; margin-top: 12px;
+background: #10b981; color: #fff; border: none;
+padding: 12px; border-radius: 8px; font-size: 15px;
+font-weight: 600; cursor: pointer; transition: all 0.15s;
+}
+.next-btn:hover { background: #059669; }
+.next-btn:disabled { background: #9ca3af; cursor: not-allowed; }
+
+.restart-btn {
+display: block; margin: 20px auto; background: #fff;
+border: 2px solid #d1d5db; color: #6b7280;
+padding: 8px 20px; border-radius: 20px; font-size: 13px;
+cursor: pointer; transition: all 0.15s;
+}
+.restart-btn:hover { background: #f9fafb; border-color: #9ca3af; }
+
+.finish-card {
+text-align: center; background: #fff; border-radius: 12px;
+padding: 32px 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.finish-card .big { font-size: 48px; margin-bottom: 8px; }
+.finish-card h2 { font-size: 22px; color: #065f46; margin: 0 0 8px 0; }
+.finish-card .score { font-size: 36px; font-weight: 700; color: #059669; }
+.finish-card .detail { font-size: 13px; color: #6b7280; margin: 8px 0 16px; }
+
+.footer {
+text-align: center; margin-top: 24px;
+color: #94a3b8; font-size: 11px;
+}
+
+@media (max-width: 480px) {
+.wrap { padding: 20px 14px; }
+.header h1 { font-size: 20px; }
+.quiz-card .question { font-size: 16px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="header">
+<a href="index.html" class="back-link">🏠 返回首页</a>
+<h1>✏️ 脉诊自测题</h1>
+<div class="sub">根据脉名反推 10 维度特征，检验你的掌握程度</div>
+</div>
+
+<div class="diff-bar">
+<button class="diff-btn active" onclick="setDifficulty('basic')">🟢 基础</button>
+<button class="diff-btn" onclick="setDifficulty('medium')">🟡 中级</button>
+<button class="diff-btn" onclick="setDifficulty('hard')">🔴 高级</button>
+</div>
+
+<div id="quiz-container"></div>
+
+<div class="footer">基于知医邦 AI 脉诊量表 | 自测题仅供学习使用</div>
+
+</div>
+
+<script>
+// ============== Question Bank ==============
+const QUIZ_DATA = {
+basic: [
+{
+type: 'single',
+question: '浮脉的核心特征码是什么？',
+options: ['AA', 'AB', 'AC', 'AD'],
+answer: 0,
+explain: '浮脉 = <b>AA</b>（浅：触皮即得，重按反而减弱）。这是最简单的单脉之一。',
+},
+{
+type: 'single',
+question: '沉脉的核心特征码是什么？',
+options: ['AA', 'AB', 'AC', 'BA'],
+answer: 1,
+explain: '沉脉 = <b>AB</b>（深：轻按不得，重按始得）。与浮脉正相反。',
+},
+{
+type: 'single',
+question: '数脉的核心特征码是什么？',
+options: ['CA', 'CB', 'CC', 'CD'],
+answer: 2,
+explain: '数脉 = <b>CC</b>（快：90~119 次/分）。"数"就是快的意思。',
+},
+{
+type: 'single',
+question: '迟脉的核心特征码是什么？',
+options: ['CA', 'CB', 'CC', 'CD'],
+answer: 0,
+explain: '迟脉 = <b>CA</b>（慢：< 60 次/分）。"迟"就是慢的意思。',
+},
+{
+type: 'single',
+question: '疾脉的核心特征码是什么？',
+options: ['CA', 'CB', 'CC', 'CD'],
+answer: 3,
+explain: '疾脉 = <b>CD</b>（极快：≥ 120 次/分）。比数脉更快，属危重脉象。',
+},
+{
+type: 'single',
+question: '伏脉的核心特征码是什么？',
+options: ['AA', 'AB', 'AC', 'AD'],
+answer: 2,
+explain: '伏脉 = <b>AC</b>（极深：重压着骨乃得）。比沉脉更深，脉气郁滞。',
+},
+{
+type: 'single',
+question: '滑脉的主症特征码是什么？({} 内)',
+options: ['HB', 'HA', 'IB', 'IA'],
+answer: 1,
+explain: '滑脉主症 = <b>{HA}</b>（滑利）。完整公式：{HA} + IB + (CC)。',
+},
+{
+type: 'single',
+question: '涩脉的主症特征码是什么？({} 内)',
+options: ['HA', 'HB', 'JA', 'IB'],
+answer: 1,
+explain: '涩脉主症 = <b>{HB}</b>（艰涩）。完整公式：{HB} + JA + EB + (DA) + (BA)。',
+},
+{
+type: 'single',
+question: '弦脉的主症特征码是什么？({} 内)',
+options: ['GA', 'GB', 'IA', 'IB'],
+answer: 0,
+explain: '弦脉主症 = <b>{GA}</b>（硬：发硬挺然，如按琴弦）。"弦主肝"。',
+},
+{
+type: 'single',
+question: '以下哪个是判断浮沉的关键维度？',
+options: ['C 频率', 'A 深度', 'I 力度', 'G 硬度'],
+answer: 1,
+explain: '浮沉判断关键在于 <b>A 深度</b>：AA=浮，AB=沉，AC=伏。',
+},
+],
+medium: [
+{
+type: 'single',
+question: '缓脉的公式是什么？',
+options: [
+'{CB} + JA + (IA)',
+'{CA} + JB + (IB)',
+'{CC} + JA + (IA)',
+'CB + JA + IA',
+],
+answer: 0,
+explain: '缓脉 = <b>{CB} + JA + (IA)</b>，主症是稍慢频率 {CB}。',
+},
+{
+type: 'single',
+question: '虚脉的主症特征码是什么？',
+options: ['{IB}', '{IA}', '{GA}', '{GB}'],
+answer: 1,
+explain: '虚脉主症 = <b>{IA}</b>（无力）。气血两虚，应指无力。',
+},
+{
+type: 'single',
+question: '实脉的主症特征码是什么？',
+options: ['{IB}', '{IA}', '{GA}', '{GB}'],
+answer: 0,
+explain: '实脉主症 = <b>{IB}</b>（有力）。与虚脉正相反，邪气有余。',
+},
+{
+type: 'single',
+question: '芤脉最独特的特征是哪个？',
+options: ['AA（浅）', 'FB（中空）', 'EA（宽）', 'IA（无力）'],
+answer: 1,
+explain: '芤脉的核心是 <b>{FB}</b>（中空，稍按即瘪，如葱管）。"芤"就是葱管的意思。',
+},
+{
+type: 'multi',
+question: '洪脉的公式中包含以下哪些特征？（多选）',
+options: [
+'{EA} 宽大',
+'JB 势急',
+'IB 有力',
+'(AA) 浅',
+],
+answer: [0, 1, 2, 3],
+explain: '洪脉 = <b>{EA} + JB + IB + (AA) + (CC)</b>，全部四项都在公式中。',
+},
+{
+type: 'single',
+question: '动脉的主症特征码是什么？',
+options: ['{BA}', '{BB}', '{DA}', '{HA}'],
+answer: 0,
+explain: '动脉主症 = <b>{BA}</b>（短）。"动脉"短而滑数，形如豆。',
+},
+{
+type: 'single',
+question: '10 维度量表中，"H"代表什么？',
+options: ['硬度', '流利度', '宽度', '力度'],
+answer: 1,
+explain: '<b>H = 流利度</b>。HA = 滑利，HB = 艰涩。不要和 G（硬度）混淆。',
+},
+{
+type: 'single',
+question: '代脉与结脉的共同主症是什么？',
+options: ['{CA}', '{DA}', '{DB}', '{JA}'],
+answer: 2,
+explain: '代脉和结脉的主症都是 <b>{DB}</b>（停顿：有卡顿、停跳歇止）。区别在于伴随症不同。',
+},
+{
+type: 'single',
+question: '紧脉的主症特征码是什么？',
+options: ['{FA}', '{GA}', '{FB}', '{IA}'],
+answer: 0,
+explain: '紧脉主症 = <b>{FA}</b>（紧：紧绷，左右弹指，如绳索）。"紧如转索"。',
+},
+{
+type: 'single',
+question: '平脉（常脉）的公式有什么特点？',
+options: [
+'全部是主症 {}',
+'全部是一般特征',
+'全部是伴随症 ()',
+'只有单特征',
+],
+answer: 2,
+explain: '平脉公式中 <b>全部是伴随症 ()</b>，权重 ×0.5，所以健康人 ∈ 值通常很低或为负。',
+},
+],
+hard: [
+{
+type: 'single',
+question: '涩脉公式 {HB} + JA + EB + (DA) + (BA) 中，哪些是伴随症？',
+options: [
+'HB 和 JA',
+'EB 和 JA',
+'DA 和 BA',
+'HB 和 EB',
+],
+answer: 2,
+explain: '伴随症是括号内的：<b>(DA) 和 (BA)</b>。HB 是主症 {}，JA 和 EB 是一般特征。',
+},
+{
+type: 'single',
+question: '散脉公式中不含以下哪个特征？',
+options: ['AA', 'DA', '(IA)', '(GC)'],
+answer: 3,
+explain: '散脉 = AA + DA + (IA) + (FB) + (EA)。不含 (GC)，含的是 (FB)（中空）和 (EA)（宽）。',
+},
+{
+type: 'single',
+question: '革脉和芤脉的公式共同点是什么？',
+options: [
+'都有 FB',
+'都有 GA',
+'都有 AA',
+'以上都有',
+],
+answer: 3,
+explain: '革脉 = GA + AA + (FB) + (EA) + (IA)，芤脉 = {FB} + AA + (EA) + (GB) + (IA)。<b>共同含有 GA/FB、AA、(FB)/(EA)、(IA)</b>。',
+},
+{
+type: 'single',
+question: '弱脉与微脉的主要区别是什么？',
+options: [
+'弱脉有力，微脉无力',
+'弱脉含 A（位置），微脉不强调位置',
+'弱脉含 AB（深），微脉含 AA（浅）',
+'弱脉含 EB+IA，微脉也含 EB+IA',
+],
+answer: 2,
+explain: '弱脉 = GB + <b>AB</b> + (EB) + (IA)，微脉 = EB + IA + (GB) + (<b>AA</b>)。弱脉为沉而软，微脉为浮而细无力。',
+},
+{
+type: 'single',
+question: '下列哪个脉的公式中主症 {} 数量最多？',
+options: ['滑脉', '涩脉', '缓脉', '实脉'],
+answer: 3,
+explain: '实脉 = <b>{IB}</b>（1个主症）。涩脉 = <b>{HB}</b>（1个）。缓脉 = <b>{CB}</b>（1个）。滑脉 = <b>{HA}</b>（1个）。每个复合脉都只有 1 个主症 {}。',
+},
+{
+type: 'multi',
+question: '以下哪些脉包含 (CC) 作为伴随症？（多选）',
+options: ['滑脉', '长脉', '洪脉', '紧脉'],
+answer: [0, 1, 2, 3],
+explain: '<b>全部四个都包含 (CC)</b>。滑=HA+IB+(CC)，长=BB+IB+(CC)，洪=EA+JB+IB+(AA)+(CC)，紧=FA+IB+(BB)+(JB)+(CC)。(CC) 是最常见的伴随症之一。',
+},
+{
+type: 'single',
+question: '促脉与结脉公式的核心区别是什么？',
+options: [
+'促脉用 CC，结脉用 CA',
+'促脉用 JB，结脉用 JA',
+'促脉没有 (DB)，结脉有 (DB)',
+'促脉和结脉完全相同',
+],
+answer: 0,
+explain: '促脉 = {DA} + <b>CC</b> + (JB) + (DB)；结脉 = {DA} + <b>CA</b> + (JA) + (DB) + (CB)。促脉快(CC)，属阳盛热实；结脉慢(CA)，属阴盛气结。',
+},
+{
+type: 'single',
+question: '一个患者 ∈(浮脉)=2.5, ∈(数脉)=1.8, ∈(洪脉)=1.2，最可能的诊断？',
+options: ['单纯浮脉', '表热证（浮数脉）', '洪脉证', '无法判断'],
+answer: 1,
+explain: '浮脉∈=2.5（很可能是浮脉）+ 数脉∈=1.8（很可能是数脉）+ 洪脉∈=1.2（勉强成立）。浮数兼见，<b>表热证</b>可能性最大。洪脉∈较低，可能是浮数的附带效应。',
+},
+{
+type: 'single',
+question: '重量级 N 个维度都选了"中性"选项时，会对 ∈ 值产生什么影响？',
+options: [
+'没有影响',
+'会使 ∈ 值普遍降低',
+'会使 ∈ 值普遍升高',
+'取决于具体脉象',
+],
+answer: 0,
+explain: '选"中性"时，该维度不匹配也不冲突——<b>没有影响</b>。只有选了与公式要求不同的其他选项，才会产生 neg（冲突）。',
+},
+{
+type: 'single',
+question: '公式权重体系中，{AA}、(AA)、AA 的权重分别是？',
+options: [
+'2, 1, 0.5',
+'2, 0.5, 1',
+'1, 0.5, 2',
+'1, 2, 0.5',
+],
+answer: 1,
+explain: '{AA}=<b>主症 ×2</b>，(AA)=<b>伴随症 ×0.5</b>，AA=<b>一般特征 ×1</b>。这是算法最核心的权重规则。',
+},
+],
+};
+
+// ============== State ==============
+let difficulty = 'basic';
+let currentIndex = 0;
+let score = 0;
+let answered = false;
+let questions = [];
+
+function shuffle(arr) {
+const a = [...arr];
+for (let i = a.length - 1; i > 0; i--) {
+const j = Math.floor(Math.random() * (i + 1));
+[a[i], a[j]] = [a[j], a[i]];
+}
+return a;
+}
+
+function setDifficulty(level) {
+if (answered && currentIndex < questions.length) {
+if (!confirm('切换难度会重置当前进度，确定吗？')) return;
+}
+difficulty = level;
+currentIndex = 0;
+score = 0;
+answered = false;
+questions = shuffle(QUIZ_DATA[level]);
+
+document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+document.querySelectorAll('.diff-btn').forEach(b => {
+if (b.textContent.includes(level === 'basic' ? '基础' : level === 'medium' ? '中级' : '高级')) {
+b.classList.add('active');
+}
+});
+
+renderQuiz();
+}
+
+function renderQuiz() {
+const container = document.getElementById('quiz-container');
+
+if (currentIndex >= questions.length) {
+const pct = questions.length > 0 ? Math.round((score / questions.length) * 100) : 0;
+let emoji = '🎉';
+if (pct < 60) emoji = '📚';
+else if (pct < 80) emoji = '👍';
+else if (pct < 100) emoji = '🌟';
+
+container.innerHTML =
+'<div class="finish-card">' +
+'<div class="big">' + emoji + '</div>' +
+'<h2>测试完成！</h2>' +
+'<div class="score">' + score + ' / ' + questions.length + '</div>' +
+'<div class="detail">正确率 ' + pct + '% · 难度：' +
+(difficulty === 'basic' ? '基础' : difficulty === 'medium' ? '中级' : '高级') + '</div>' +
+'<button class="restart-btn" onclick="restartQuiz()">🔄 再来一次</button>' +
+'</div>';
+return;
+}
+
+const q = questions[currentIndex];
+answered = false;
+
+let optionsHtml = '';
+q.options.forEach((opt, i) => {
+optionsHtml += '<div class="option" onclick="selectAnswer(' + i + ')" id="opt-' + i + '">' +
+(q.type === 'multi' ? '☐ ' : '') + opt + '</div>';
+});
+
+container.innerHTML =
+'<div class="stats">' +
+'<div class="stat"><div class="val">' + (currentIndex + 1) + '/' + questions.length + '</div><div class="lbl">进度</div></div>' +
+'<div class="stat"><div class="val">' + score + '</div><div class="lbl">得分</div></div>' +
+'<div class="stat"><div class="val">' + (difficulty === 'basic' ? '基础' : difficulty === 'medium' ? '中级' : '高级') + '</div><div class="lbl">难度</div></div>' +
+'</div>' +
+'<div class="quiz-card">' +
+'<div class="q-num">第 ' + (currentIndex + 1) + ' 题 · ' + (q.type === 'multi' ? '多选题' : '单选题') + '</div>' +
+'<div class="question">' + q.question + '</div>' +
+'<div class="options">' + optionsHtml + '</div>' +
+'<div id="explain-area"></div>' +
+'<button class="next-btn" id="next-btn" disabled onclick="nextQuestion()">下一题 →</button>' +
+'</div>';
+}
+
+let multiSelected = [];
+
+function selectAnswer(index) {
+if (answered) return;
+
+const q = questions[currentIndex];
+
+if (q.type === 'multi') {
+const idx = multiSelected.indexOf(index);
+if (idx >= 0) {
+multiSelected.splice(idx, 1);
+document.getElementById('opt-' + index).classList.remove('chosen');
+} else {
+multiSelected.push(index);
+document.getElementById('opt-' + index).classList.add('chosen');
+}
+} else {
+answered = true;
+document.querySelectorAll('.option').forEach(o => o.classList.add('locked'));
+
+const correct = Array.isArray(q.answer) ? q.answer[0] : q.answer;
+
+if (index === correct) {
+score++;
+document.getElementById('opt-' + index).classList.add('correct');
+} else {
+document.getElementById('opt-' + index).classList.add('wrong');
+document.getElementById('opt-' + correct).classList.add('correct');
+}
+
+document.getElementById('explain-area').innerHTML =
+'<div class="explanation">' + q.explain + '</div>';
+document.getElementById('next-btn').disabled = false;
+}
+
+if (q.type === 'multi') {
+// show submit button for multi
+const opts = document.querySelectorAll('.option');
+if (!document.getElementById('multi-submit')) {
+const submitBtn = document.createElement('button');
+submitBtn.id = 'multi-submit';
+submitBtn.className = 'next-btn';
+submitBtn.style.marginTop = '12px';
+submitBtn.textContent = '✓ 提交答案';
+submitBtn.onclick = () => submitMultiAnswer();
+const optionsContainer = document.querySelector('.options');
+optionsContainer.after(submitBtn);
+}
+}
+}
+
+function submitMultiAnswer() {
+if (answered) return;
+answered = true;
+
+const q = questions[currentIndex];
+const correct = q.answer;
+
+document.querySelectorAll('.option').forEach(o => o.classList.add('locked'));
+
+let isCorrect = true;
+if (multiSelected.length !== correct.length) {
+isCorrect = false;
+} else {
+for (const c of correct) {
+if (!multiSelected.includes(c)) { isCorrect = false; break; }
+}
+}
+
+if (isCorrect) score++;
+
+for (let i = 0; i < q.options.length; i++) {
+if (correct.includes(i)) {
+document.getElementById('opt-' + i).classList.add('correct');
+} else if (multiSelected.includes(i) && !correct.includes(i)) {
+document.getElementById('opt-' + i).classList.add('wrong');
+}
+}
+
+document.getElementById('explain-area').innerHTML =
+'<div class="explanation">' + q.explain + '</div>';
+document.getElementById('next-btn').disabled = false;
+
+const submitBtn = document.getElementById('multi-submit');
+if (submitBtn) submitBtn.remove();
+}
+
+function nextQuestion() {
+multiSelected = [];
+currentIndex++;
+renderQuiz();
+}
+
+function restartQuiz() {
+currentIndex = 0;
+score = 0;
+answered = false;
+multiSelected = [];
+questions = shuffle(QUIZ_DATA[difficulty]);
+renderQuiz();
+}
+
+// Init
+questions = shuffle(QUIZ_DATA.basic);
+renderQuiz();
+</script>
+</body>
+</html>

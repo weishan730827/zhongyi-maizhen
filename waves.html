@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>脉象波形图 - 知医邦 AI 中医脉诊</title>
+<style>
+* { box-sizing: border-box; }
+html, body {
+margin: 0; padding: 0;
+font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+background: linear-gradient(180deg, #faf5ff 0%, #ede9fe 100%);
+min-height: 100vh;
+color: #1f2937;
+}
+
+.wrap { max-width: 960px; margin: 0 auto; padding: 32px 24px; }
+
+.header { text-align: center; margin-bottom: 28px; }
+.header h1 { font-size: 24px; margin: 0 0 6px 0; color: #5b21b6; }
+.header .sub { font-size: 13px; color: #7c3aed; }
+.back-link {
+display: inline-block; font-size: 13px; color: #7c3aed;
+text-decoration: none; margin-bottom: 8px;
+}
+.back-link:hover { text-decoration: underline; }
+
+/* Legend */
+.legend {
+display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;
+font-size: 12px; color: #6b7280; margin-bottom: 24px;
+background: #fff; padding: 10px 20px; border-radius: 20px;
+box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+.legend span { display: flex; align-items: center; gap: 6px; }
+.legend .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.legend .dot.peak { background: #ef4444; }
+.legend .dot.dicrotic { background: #f59e0b; }
+.legend .dot.baseline { background: #6b7280; }
+
+/* Section */
+.section-title {
+font-size: 16px; font-weight: 700; color: #5b21b6;
+margin: 28px 0 14px 0; padding-left: 12px;
+border-left: 4px solid #a78bfa;
+}
+
+/* Grid */
+.wave-grid {
+display: grid;
+grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+gap: 14px; margin-bottom: 10px;
+}
+
+.wave-card {
+background: #fff; border-radius: 10px;
+padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+transition: transform 0.2s, box-shadow 0.2s;
+cursor: default;
+}
+.wave-card:hover {
+transform: translateY(-2px);
+box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+.wave-card .card-header {
+display: flex; align-items: center; gap: 8px; margin-bottom: 8px;
+}
+.wave-card .card-header h3 {
+margin: 0; font-size: 15px; color: #1f2937;
+}
+.wave-card .badge {
+font-size: 10px; padding: 2px 8px; border-radius: 10px;
+font-weight: 600; color: #fff;
+}
+.badge-single { background: #0f172a; }
+.badge-composite { background: #1e40af; }
+
+.wave-card svg { width: 100%; height: auto; display: block; border-radius: 6px; background: #fafafa; }
+
+.wave-card .tags {
+margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap;
+}
+.wave-card .tag {
+font-size: 10px; padding: 2px 8px; border-radius: 8px;
+background: #ede9fe; color: #5b21b6;
+}
+
+.wave-card .desc {
+font-size: 11px; color: #6b7280; margin-top: 6px; line-height: 1.6;
+}
+
+/* Compare section */
+.compare-row {
+display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+margin-bottom: 10px;
+}
+.compare-card {
+background: #fff; border-radius: 10px;
+padding: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+.compare-card h4 {
+margin: 0 0 8px 0; font-size: 14px; color: #5b21b6;
+text-align: center;
+}
+.compare-card svg { width: 100%; height: auto; border-radius: 4px; background: #fafafa; }
+
+.footer {
+text-align: center; margin-top: 28px;
+color: #a78bfa; font-size: 11px;
+}
+
+@media (max-width: 640px) {
+.wrap { padding: 20px 12px; }
+.header h1 { font-size: 20px; }
+.wave-grid { grid-template-columns: 1fr; }
+.compare-row { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="header">
+<a href="index.html" class="back-link">🏠 返回首页</a>
+<h1>📈 脉象波形示意图</h1>
+<div class="sub">基于 10 维度特征模拟的脉搏波形对比 · 辅助理解指感差异</div>
+</div>
+
+<div class="legend">
+<span><span class="dot peak"></span> 收缩期峰值</span>
+<span><span class="dot dicrotic"></span> 重搏波切迹</span>
+<span><span class="dot baseline"></span> 基线（舒张期）</span>
+<span style="color:#9ca3af;">横轴=时间 · 纵轴=搏动幅度</span>
+</div>
+
+<!-- ========== 单脉（4个） ========== -->
+<div class="section-title">单脉波形（4 个 · 纯单特征）</div>
+
+<div class="wave-grid">
+
+<!-- 浮脉 -->
+<div class="wave-card">
+<div class="card-header">
+<h3>浮脉</h3><span class="badge badge-single">单脉</span>
+</div>
+<svg viewBox="0 0 280 120" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="gFloat" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3b82f6" stop-opacity="0.15"/><stop offset="100%" stop-color="#3b82f6" stop-opacity="0"/></linearGradient></defs>
+<rect x="0" y="0" width="280" height="120" fill="#fafafa" rx="6"/>
+<!-- grid -->
+<line x1="0" y1="40" x2="280" y2="40" stroke="#e5e7eb" stroke-width="0.5"/>
+<line x1="0" y1="80" x2="280" y2="80" stroke="#e5e7eb" stroke-width="0.5"/>
+<!-- waveform -->
+<path d="M 10,85 L 40,82 C 50,78 58,50 62,18 C 66,5 72,10 78,40 C 82,55 88,48 98,46 C 108,44 115,50 125,80 L 135,85 C 160,83 200,85 270,85"
+fill="none" stroke="#3b82f6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="62" cy="18" r="3" fill="#ef4444"/><text x="64" y="14" font-size="8" fill="#ef4444">峰</text>
+<circle cx="98" cy="46" r="2.5" fill="#f59e0b"/><text x="100" y="42" font-size="7" fill="#f59e0b">切</text>
+<text x="230" y="18" font-size="9" fill="#3b82f6" font-weight="600">浅层明显</text>
+<text x="230" y="98" font-size="9" fill="#6b7280">重按减弱</text>
+<line x1="200" y1="18" x2="260" y2="18" stroke="#3b82f6" stroke-width="0.8" stroke-dasharray="3,2"/>
+</svg>
+<div class="tags"><span class="tag">AA 浅:触皮即得</span><span class="tag">单特征</span></div>
+<div class="desc">轻取即得，脉位表浅。波形峰值明显，轻按（浅层）即可感知强搏动，重按反减弱。</div>
+</div>
+
+<!-- 沉脉 -->
+<div class="wave-card">
+<div class="card-header">
+<h3>沉脉</h3><span class="badge badge-single">单脉</span>
+</div>
+<svg viewBox="0 0 280 120" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="280" height="120" fill="#fafafa" rx="6"/>
+<line x1="0" y1="40" x2="280" y2="40" stroke="#e5e7eb" stroke-width="0.5"/>
+<line x1="0" y1="80" x2="280" y2="80" stroke="#e5e7eb" stroke-width="0.5"/>
+<path d="M 10,85 L 60,85 C 70,84 78,78 82,68 C 86,58 90,55 98,62 C 105,68 112,72 125,80 L 135,85 C 160,83 200,85 270,85"
+fill="none" stroke="#1d4ed8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="82" cy="68" r="3" fill="#ef4444"/>
+<text x="84" y="64" font-size="8" fill="#ef4444">峰</text>
+<text x="230" y="18" font-size="9" fill="#6b7280">浅层微弱</text>
+<text x="230" y="98" font-size="9" fill="#1d4ed8" font-weight="600">深层始得</text>
+<line x1="200" y1="98" x2="260" y2="98" stroke="#1d4ed8" stroke-width="0.8" stroke-dasharray="3,2"/>
+</svg>
+<div class="tags"><span class="tag">AB 深:重按始得</span><span class="tag">单特征</span></div>
+<div class="desc">脉位深沉，轻按不得。波形幅度小，峰值低平，只有重按（深层）才能感知搏动。</div>
+</div>
+
+<!-- 迟脉 -->
+<div class="wave-card">
+<div class="card-header">
+<h3>迟脉</h3><span class="badge badge-single">单脉</span>
+</div>
+<svg viewBox="0 0 280 120" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="280" height="120" fill="#fafafa" rx="6"/>
+<line x1="0" y1="40" x2="280" y2="40" stroke="#e5e7eb" stroke-width="0.5"/>
+<line x1="0" y1="80" x2="280" y2="80" stroke="#e5e7eb" stroke-width="0.5"/>
+<!-- Two cycles, widely spaced -->
+<path d="M 10,80 L 35,78 C 45,70 52,40 58,22 C 62,10 68,18 72,38 C 76,50 82,48 88,46 C 94,44 100,48 108,68 L 115,80
+L 150,80 L 175,78 C 185,70 192,40 198,22 C 202,10 208,18 212,38 C 216,50 222,48 228,46 C 234,44 240,48 248,68 L 255,80 L 270,80"
+fill="none" stroke="#059669" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="58" cy="22" r="3" fill="#ef4444"/>
+<circle cx="198" cy="22" r="3" fill="#ef4444"/>
+<text x="250" y="25" font-size="10" fill="#059669" font-weight="600">&lt;60/min</text>
+</svg>
+<div class="tags"><span class="tag">CA 慢:&lt;60次/分</span><span class="tag">单特征</span></div>
+<div class="desc">频率缓慢，波形间距宽。两个波峰之间距离明显大于正常脉，一分钟不足 60 次。</div>
+</div>
+
+<!-- 数脉 -->
+<div class="wave-card">
+<div class="card-header">
+<h3>数脉</h3><span class="badge badge-single">单脉</span>
+</div>
+<svg viewBox="0 0 280 120" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="280" height="120" fill="#fafafa" rx="6"/>
+<line x1="0" y1="40" x2="280" y2="40" stroke="#e5e7eb" stroke-width="0.5"/>
+<line x1="0" y1="80" x2="280" y2="80" stroke="#e5e7eb" stroke-width="0.5"/>
+<!-- Multiple closely spaced cycles -->
+<path d="M 5,80 L 20,78 C 26,65 30,38 34,22 C 36,12 40,18 42,38 C 44,50 48,48 52,46 C 56,44 60,50 64,68 L 68,80
+L 72,80 L 87,78 C 93,65 97,38 101,22 C 103,12 107,18 109,38 C 111,50 115,48 119,46 C 123,44 127,50 131,68 L 135,80
+L 139,80 L 154,78 C 160,65 164,38 168,22 C 170,12 174,18 176,38 C 178,50 182,48 186,46 C 190,44 194,50 198,68 L 202,80
+L 206,80 L 221,78 C 227,65 231,38 235,22 C 237,12 241,18 243,38 C 245,50 249,48 253,46 C 257,44 261,50 265,68 L 269,80"
+fill="none" stroke="#ef4444" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="240" y="25" font-size="10" fill="#ef4444" font-weight="600">90~119/min</text>
+</svg>
+<div class="tags"><span class="tag">CC 快:90~119次/分</span><span class="tag">单特征</span></div>
+<div class="desc">频率快，波形间距窄。波峰密集排列，一分钟 90 到 119 次，主热证或虚阳浮越。</div>
+</div>
+
+</div>
+
+<!-- ========== 复合脉（6个代表） ========== -->
+<div class="section-title">复合脉波形（6 个 · 代表性脉象）</div>
+
+<div class="wave-grid">
+
+<!-- 滑脉 -->
+<div class="wave-card">
+<div class="card-header">
+<h3>滑脉</h3><span class="badge badge-composite">复合</span>
+</div>
+<svg viewBox="0 0 280 120" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="280" height="120" fill="#fafafa" rx="6"/>
+<line x1="0" y1="40" x2="280" y2="40" stroke="#e5e7eb" stroke-width="0.5"/>
+<line x1="0" y1="80" x2="280" y2="80" stroke="#e5e7eb" stroke-width="0.5"/>
+<!-- Smooth, round waveform -->
+<path d="M 10,80 L 40,78 C 50,74 56,45 62,22 C 66,8 76,8 82,28 C 86,40 92,42 98,42 C 104,42 108,52 118,72 L 128,80
+C 155,78 185,78 215,80 L 245,78 C 255,74 261,45 267,26 C 269,18 273,14 270,35 L 265,60"
+fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="66" cy="16" r="3" fill="#ef4444"/>
+<text x="240" y="12" font-size="9" fill="#10b981" font-weight="600">圆润流畅</text>
+<text x="240" y="98" font-size="9" fill="#10b981">如珠走盘</text>
+</svg>
+<div class="tags"><span class="tag">{HA}滑利</span><span class="tag">IB有力</span><span class="tag">(CC)快</span></div>
+<div class="desc">波形圆润光滑，上升下降均流畅。如珠在盘中滚动，指感滑利，主痰、食、孕。</div>
+</div>
+
+<!-- 涩脉 -->
+<div class="wave-card">
+<div class="card-header">
+<h3>涩脉</h3><span class="badge badge-composite">复合</span>
+</div>
+<svg viewBox="0 0 280 120" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="280" height="120" fill="#fafafa" rx="6"/>
+<line x1="0" y1="40" x2="280" y2="40" stroke="#e5e7eb" stroke-width="0.5"/>
+<line x1="0" y1="80" x2="280" y2="80" stroke="#e5e7eb" stroke-width="0.5"/>
+<!-- Jagged, uneven waveform -->
+<path d="M 10,80 L 35,78 C 40,76 44,72 48,68 C 52,64 54,62 58,58 C 62,52 64,50 68,48 C 72,45 76,48 80,52 C 84,55 86,52 88,48 C 92,42 94,44 96,50 C 100,56 104,54 108,62 C 112,68 115,65 118,70 L 125,80
+C 150,78 175,80 200,80 L 225,78 C 230,76 234,72 238,68 C 240,64 242,62 246,58 C 250,52 252,50 256,48 C 260,45 264,48 268,60"
+fill="none" stroke="#f97316" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="235" y="18" font-size="9" fill="#f97316" font-weight="600">艰涩不流畅</text>
+<text x="235" y="98" font-size="9" fill="#f97316">如刀刮竹</text>
+</svg>
+<div class="tags"><span class="tag">{HB}艰涩</span><span class="tag">JA势缓</span><span class="tag">EB细</span></div>
+<div class="desc">波形有锯齿感，上升缓慢且不流畅。如刀刮竹，指感艰涩，主气滞血瘀或精血不足。</div>
+</div>
+
+<!-- 弦脉 -->
+<div class="wave-card">
+<div class="card-header">
+<h3>弦脉</h3><span class="badge badge-composite">复合</span>
+</div>
+<svg viewBox="0 0 280 120" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="280" height="120" fill="#fafafa" rx="6"/>
+<line x1="0" y1="40" x2="280" y2="40" stroke="#e5e7eb" stroke-width="0.5"/>
+<line x1="0" y1="80" x2="280" y2="80" stroke="#e5e7eb" stroke-width="0.5"/>
+<!-- Straight, tense, flat-top waveform -->
+<path d="M 10,85 L 35,84 C 42,80 48,60 52,38 C 54,28 58,22 62,20 C 68,18 78,18 82,20 C 88,22 92,26 94,38 C 96,50 100,54 108,62 C 114,68 118,74 125,80 L 135,85
+C 160,83 190,85 220,85 L 245,84 C 252,80 258,60 262,38 C 264,28 268,22 272,20"
+fill="none" stroke="#7c3aed" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="230" y="12" font-size="9" fill="#7c3aed" font-weight="600">挺直有力</text>
+<text x="230" y="98" font-size="9" fill="#7c3aed">如按琴弦</text>
+</svg>
+<div class="tags"><span class="tag">{GA}硬</span><span class="tag">BB长</span><span class="tag">(IB)有力</span></div>
+<div class="desc">波形挺直，顶部平坦，下降也干脆。如按琴弦，指感硬而有力，主肝胆病、痛证。</div>
+</div>
+
+<!-- 濡脉 -->
+<div class="wave-card">
+<div class="card-header">
+<h3>濡脉</h3><span class="badge badge-composite">复合</span>
+</div>
+<svg viewBox="0 0 280 120" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="280" height="120" fill="#fafafa" rx="6"/>
+<line x1="0" y1="40" x2="280" y2="40" stroke="#e5e7eb" stroke-width="0.5"/>
+<line x1="0" y1="80" x2="280" y2="80" stroke="#e5e7eb" stroke-width="0.5"/>
+<!-- Soft, gentle, small amplitude -->
+<path d="M 10,70 L 40,68 C 50,66 56,58 62,50 C 66,44 70,42 76,46 C 82,50 88,48 98,54 L 108,62 L 128,70
+C 155,68 185,68 215,70 L 245,68 C 255,66 261,58 267,50"
+fill="none" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="62" cy="50" r="2.5" fill="#ef4444"/>
+<text x="230" y="18" font-size="9" fill="#94a3b8" font-weight="600">柔和细小</text>
+<text x="230" y="98" font-size="9" fill="#94a3b8">如水上浮棉</text>
+</svg>
+<div class="tags"><span class="tag">{GB}软</span><span class="tag">AA浅</span><span class="tag">(EB)细</span></div>
+<div class="desc">波形柔和细小、幅度小。浮而细软，如棉絮浮水，指感柔软无力，主虚证、湿证。</div>
+</div>
+
+<!-- 洪脉 -->
+<div class="wave-card">
+<div class="card-header">
+<h3>洪脉</h3><span class="badge badge-composite">复合</span>
+</div>
+<svg viewBox="0 0 280 120" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="280" height="120" fill="#fafafa" rx="6"/>
+<line x1="0" y1="40" x2="280" y2="40" stroke="#e5e7eb" stroke-width="0.5"/>
+<line x1="0" y1="80" x2="280" y2="80" stroke="#e5e7eb" stroke-width="0.5"/>
+<!-- Large, wide, forceful -->
+<path d="M 5,85 C 12,85 18,78 22,62 C 28,42 32,12 40,10 C 48,8 56,12 62,32 C 68,50 74,48 82,48 C 88,48 94,52 102,64 C 108,72 114,78 125,85 C 150,83 170,85 195,85
+C 210,85 218,78 224,62 C 230,42 234,12 242,10 C 250,8 258,12 264,35 C 268,50 272,60 275,85"
+fill="none" stroke="#ef4444" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="40" cy="10" r="3.5" fill="#ef4444"/>
+<circle cx="242" cy="10" r="3.5" fill="#ef4444"/>
+<text x="235" y="25" font-size="9" fill="#ef4444" font-weight="600">宽大有力</text>
+<text x="235" y="100" font-size="9" fill="#ef4444">来盛去衰</text>
+</svg>
+<div class="tags"><span class="tag">{EA}宽大</span><span class="tag">JB势急</span><span class="tag">IB有力</span></div>
+<div class="desc">波形宽大、峰值高、幅度大。来势盛（急升）去势衰（缓降），主热盛、阳明气分热。</div>
+</div>
+
+<!-- 紧脉 -->
+<div class="wave-card">
+<div class="card-header">
+<h3>紧脉</h3><span class="badge badge-composite">复合</span>
+</div>
+<svg viewBox="0 0 280 120" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="280" height="120" fill="#fafafa" rx="6"/>
+<line x1="0" y1="40" x2="280" y2="40" stroke="#e5e7eb" stroke-width="0.5"/>
+<line x1="0" y1="80" x2="280" y2="80" stroke="#e5e7eb" stroke-width="0.5"/>
+<!-- Tense, steep rise, high amplitude -->
+<path d="M 10,85 L 40,84 C 48,80 54,50 58,12 C 60,5 64,8 68,18 C 72,28 76,30 80,28 C 86,25 90,30 96,44 C 102,56 108,62 115,72 L 125,85
+C 155,83 185,85 215,85 L 245,84 C 253,80 259,50 263,12 C 265,5 269,8 273,30"
+fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="58" cy="12" r="3" fill="#ef4444"/>
+<circle cx="263" cy="12" r="3" fill="#ef4444"/>
+<text x="235" y="22" font-size="9" fill="#dc2626" font-weight="600">紧绷有力</text>
+<text x="235" y="98" font-size="9" fill="#dc2626">如转绳索</text>
+</svg>
+<div class="tags"><span class="tag">{FA}紧绷</span><span class="tag">IB有力</span><span class="tag">(BB)长</span></div>
+<div class="desc">波形紧绷，上升陡峭，幅度大。如转绳索，左右弹指，指感紧张有力，主寒、痛。</div>
+</div>
+
+</div>
+
+<!-- ========== 对比区 ========== -->
+<div class="section-title">并排对比（易混淆脉象）</div>
+
+<div class="compare-row">
+<div class="compare-card">
+<h4>🔵 浮脉 vs 🔷 沉脉</h4>
+<svg viewBox="0 0 400 140" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="400" height="140" fill="#fafafa" rx="6"/>
+<text x="70" y="16" font-size="10" fill="#3b82f6" font-weight="600" text-anchor="middle">浮脉 (AA)</text>
+<text x="330" y="16" font-size="10" fill="#1d4ed8" font-weight="600" text-anchor="middle">沉脉 (AB)</text>
+<line x1="200" y1="5" x2="200" y2="135" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="4,4"/>
+<text x="200" y="30" font-size="8" fill="#9ca3af" text-anchor="middle">轻按 ┃ 重按</text>
+<!-- Float -->
+<path d="M 10,75 L 35,72 C 42,68 48,40 52,15 C 54,5 58,8 62,30 C 66,45 72,40 80,38 C 88,36 95,42 105,65 L 115,75"
+fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="52" cy="15" r="3" fill="#ef4444"/>
+<text x="40" y="120" font-size="9" fill="#3b82f6">浅层明显·重按减弱</text>
+<!-- Sink -->
+<path d="M 210,85 L 240,84 C 248,82 256,76 262,66 C 268,56 272,52 280,60 C 288,66 296,64 305,70 L 320,80"
+fill="none" stroke="#1d4ed8" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="262" cy="66" r="3" fill="#f59e0b"/>
+<text x="230" y="120" font-size="9" fill="#1d4ed8">浅层微弱·重按始得</text>
+</svg>
+</div>
+
+<div class="compare-card">
+<h4>🟢 迟脉 vs 🔴 数脉</h4>
+<svg viewBox="0 0 400 140" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="400" height="140" fill="#fafafa" rx="6"/>
+<text x="70" y="16" font-size="10" fill="#059669" font-weight="600" text-anchor="middle">迟脉 (CA) &lt;60</text>
+<text x="330" y="16" font-size="10" fill="#ef4444" font-weight="600" text-anchor="middle">数脉 (CC) 90~119</text>
+<line x1="200" y1="5" x2="200" y2="135" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="4,4"/>
+<!-- Slow -->
+<path d="M 10,70 L 35,68 C 42,62 48,42 52,28 C 56,18 60,24 64,38 C 68,48 72,46 78,44 C 84,42 90,46 98,58 L 105,70 L 140,70 L 165,68 C 172,62 178,42 182,28 C 186,18 190,24 194,38"
+fill="none" stroke="#059669" stroke-width="2.2" stroke-linecap="round"/>
+<circle cx="52" cy="28" r="2.5" fill="#ef4444"/>
+<circle cx="182" cy="28" r="2.5" fill="#ef4444"/>
+<text x="65" y="95" font-size="9" fill="#059669">波长≈2倍</text>
+<!-- Fast -->
+<path d="M 210,70 L 222,68 C 228,62 232,42 236,28 C 238,18 242,24 244,38 C 246,48 250,46 254,44 C 258,42 262,46 268,58 L 272,70 L 284,68 C 290,62 294,42 298,28 C 300,18 304,24 306,38 C 308,48 312,46 316,44 C 320,42 324,46 330,58 L 336,70 L 348,68 C 354,62 358,42 362,28"
+fill="none" stroke="#ef4444" stroke-width="1.8" stroke-linecap="round"/>
+<text x="320" y="95" font-size="9" fill="#ef4444">波长≈½</text>
+</svg>
+</div>
+
+<div class="compare-card">
+<h4>🟢 滑脉 vs 🟠 涩脉</h4>
+<svg viewBox="0 0 400 140" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="400" height="140" fill="#fafafa" rx="6"/>
+<text x="70" y="16" font-size="10" fill="#10b981" font-weight="600" text-anchor="middle">滑脉 (HA)</text>
+<text x="330" y="16" font-size="10" fill="#f97316" font-weight="600" text-anchor="middle">涩脉 (HB)</text>
+<line x1="200" y1="5" x2="200" y2="135" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="4,4"/>
+<!-- Smooth -->
+<path d="M 10,75 L 35,72 C 45,60 52,35 58,18 C 62,8 72,8 78,25 C 82,38 90,36 98,40 C 104,44 110,52 118,68 L 125,75"
+fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="60" cy="14" r="3" fill="#10b981"/>
+<text x="40" y="130" font-size="9" fill="#10b981">如珠走盘·光滑流畅</text>
+<!-- Rough -->
+<path d="M 210,75 L 235,72 C 240,70 244,66 248,62 C 252,58 254,56 258,54 C 262,50 266,54 270,60 C 274,64 278,62 282,58 C 286,52 290,54 294,58 C 298,62 302,60 306,64 C 310,68 314,66 318,70 L 325,75"
+fill="none" stroke="#f97316" stroke-width="2" stroke-linecap="round"/>
+<text x="260" y="130" font-size="9" fill="#f97316">如刀刮竹·锯齿艰涩</text>
+</svg>
+</div>
+
+<div class="compare-card">
+<h4>🟣 弦脉 vs 🩶 濡脉</h4>
+<svg viewBox="0 0 400 140" xmlns="http://www.w3.org/2000/svg">
+<rect x="0" y="0" width="400" height="140" fill="#fafafa" rx="6"/>
+<text x="70" y="16" font-size="10" fill="#7c3aed" font-weight="600" text-anchor="middle">弦脉 (GA)</text>
+<text x="330" y="16" font-size="10" fill="#94a3b8" font-weight="600" text-anchor="middle">濡脉 (GB)</text>
+<line x1="200" y1="5" x2="200" y2="135" stroke="#e5e7eb" stroke-width="1" stroke-dasharray="4,4"/>
+<!-- String -->
+<path d="M 10,85 L 35,83 C 42,78 48,52 52,28 C 54,18 60,14 64,18 C 70,22 78,22 82,28 C 88,34 92,42 98,55 C 104,64 108,70 115,78 L 125,85"
+fill="none" stroke="#7c3aed" stroke-width="2.8" stroke-linecap="round"/>
+<circle cx="55" cy="24" r="3" fill="#7c3aed"/>
+<text x="40" y="128" font-size="9" fill="#7c3aed">如按琴弦·挺直有力</text>
+<!-- Soft -->
+<path d="M 210,68 L 235,65 C 242,62 248,56 254,48 C 260,42 266,40 272,44 C 278,48 284,46 294,52 L 305,58 L 325,68"
+fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/>
+<circle cx="254" cy="48" r="2.5" fill="#94a3b8"/>
+<text x="260" y="128" font-size="9" fill="#94a3b8">如水上浮棉·柔和细小</text>
+</svg>
+</div>
+</div>
+
+<div style="text-align:center; margin-top: 20px; padding: 14px; background:#fff; border-radius: 8px; box-shadow:0 1px 3px rgba(0,0,0,0.04);">
+<strong style="color:#5b21b6;">💡 提示：</strong>
+<span style="font-size:13px; color:#6b7280;">波形图仅为示意，实际指感需多练多体会。建议结合评分卡和自测工具交叉学习。</span>
+</div>
+
+<div class="footer">基于知医邦 AI 脉诊量表 · 波形示意图仅供辅助理解</div>
+
+</div>
+</body>
+</html>

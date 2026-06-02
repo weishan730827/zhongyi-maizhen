@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>知医邦 AI 中医脉诊自测工具</title>
+<style>
+* { box-sizing: border-box; }
+html, body {
+margin: 0; padding: 0;
+font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+background: #f1f5f9; color: #0f172a;
+line-height: 1.5;
+}
+
+/* ========== Layout ========== */
+.app { max-width: 1320px; margin: 0 auto; padding: 16px; }
+
+.topbar {
+background: #fff; border-radius: 8px; padding: 14px 20px;
+box-shadow: 0 1px 3px rgba(0,0,0,0.06); margin-bottom: 14px;
+display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+}
+.topbar h1 { margin: 0; font-size: 20px; color: #0f172a; }
+.topbar .meta { font-size: 12px; color: #64748b; }
+.topbar .actions { display: flex; gap: 8px; }
+.btn {
+background: #fff; border: 1px solid #cbd5e1; border-radius: 5px;
+padding: 6px 12px; font-size: 13px; cursor: pointer; color: #334155;
+transition: all 0.15s;
+}
+.btn:hover { background: #f8fafc; border-color: #94a3b8; }
+.btn-primary { background: #2563eb; color: #fff; border-color: #2563eb; }
+.btn-primary:hover { background: #1d4ed8; }
+.btn-danger { color: #dc2626; border-color: #fecaca; }
+.btn-danger:hover { background: #fef2f2; }
+.btn-back { color: #6366f1; border-color: #c7d2fe; }
+.btn-back:hover { background: #eef2ff; }
+
+.layout {
+display: grid; grid-template-columns: 1fr 360px; gap: 14px;
+}
+@media (max-width: 960px) {
+.layout { grid-template-columns: 1fr; }
+}
+
+/* ========== Form Panel ========== */
+.panel {
+background: #fff; border-radius: 8px; padding: 14px;
+box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+.panel h2 { margin: 0 0 10px 0; font-size: 14px; color: #475569; font-weight: 600; }
+
+.category {
+border-radius: 6px; padding: 10px 12px; margin-bottom: 10px;
+border: 1px solid;
+}
+.category h3 {
+margin: 0 0 8px 0; font-size: 14px;
+display: flex; align-items: center; gap: 6px;
+}
+.category h3 .badge {
+color: #fff; padding: 1px 6px; border-radius: 3px;
+font-size: 10px; font-weight: normal;
+}
+.dims { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+@media (max-width: 720px) { .dims { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 480px) { .dims { grid-template-columns: 1fr; } }
+
+.dim {
+border-radius: 5px; padding: 6px 8px;
+background: rgba(255,255,255,0.7); border: 1px solid rgba(0,0,0,0.05);
+}
+.dim .dtitle {
+font-size: 12px; font-weight: 600; margin-bottom: 5px;
+display: flex; align-items: center; gap: 4px;
+}
+.dim .dtitle .dlabel {
+color: #fff; font-size: 9px; padding: 0 4px;
+border-radius: 2px; font-weight: normal;
+}
+.opts { display: flex; flex-direction: column; gap: 3px; }
+.opt {
+border: 1px solid; border-radius: 4px; padding: 4px 6px;
+font-size: 11px; cursor: pointer; transition: all 0.1s;
+display: flex; gap: 4px; align-items: flex-start; line-height: 1.3;
+background: #fff;
+}
+.opt:hover { transform: translateY(-1px); }
+.opt .code {
+font-weight: 700; font-family: "Courier New", monospace;
+font-size: 11px; min-width: 18px; flex-shrink: 0;
+}
+.opt .desc { flex: 1; }
+
+/* Category color themes */
+.cat-position { background: #eff6ff; border-color: #3b82f6; }
+.cat-position h3 { color: #1d4ed8; }
+.cat-position h3 .badge { background: #3b82f6; }
+.cat-position .dlabel { background: #3b82f6; }
+.cat-position .opt { border-color: #93c5fd; color: #1e3a8a; }
+.cat-position .opt .code { color: #1d4ed8; }
+.cat-position .opt.selected { background: #dbeafe; border-color: #2563eb; box-shadow: 0 0 0 2px rgba(37,99,235,0.2); }
+
+.cat-rate { background: #f0fdf4; border-color: #10b981; }
+.cat-rate h3 { color: #047857; }
+.cat-rate h3 .badge { background: #10b981; }
+.cat-rate .dlabel { background: #10b981; }
+.cat-rate .opt { border-color: #6ee7b7; color: #064e3b; }
+.cat-rate .opt .code { color: #047857; }
+.cat-rate .opt.selected { background: #d1fae5; border-color: #059669; box-shadow: 0 0 0 2px rgba(5,150,105,0.2); }
+
+.cat-shape { background: #fff7ed; border-color: #f97316; }
+.cat-shape h3 { color: #c2410c; }
+.cat-shape h3 .badge { background: #f97316; }
+.cat-shape .dlabel { background: #f97316; }
+.cat-shape .opt { border-color: #fdba74; color: #7c2d12; }
+.cat-shape .opt .code { color: #c2410c; }
+.cat-shape .opt.selected { background: #ffedd5; border-color: #ea580c; box-shadow: 0 0 0 2px rgba(234,88,12,0.2); }
+
+.cat-force { background: #faf5ff; border-color: #a855f7; }
+.cat-force h3 { color: #7e22ce; }
+.cat-force h3 .badge { background: #a855f7; }
+.cat-force .dlabel { background: #a855f7; }
+.cat-force .opt { border-color: #d8b4fe; color: #581c87; }
+.cat-force .opt .code { color: #7e22ce; }
+.cat-force .opt.selected { background: #f3e8ff; border-color: #9333ea; box-shadow: 0 0 0 2px rgba(147,51,234,0.2); }
+
+/* ========== Result Panel ========== */
+.result-panel { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; }
+.result-panel .panel { margin-bottom: 10px; }
+
+.selection-summary {
+background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 5px;
+padding: 8px 10px; font-size: 11px; color: #475569;
+font-family: "Courier New", monospace; line-height: 1.7;
+}
+.selection-summary .sel-code { font-weight: 700; color: #0f172a; }
+.selection-summary .empty { color: #94a3b8; font-style: italic; }
+
+.result-list { display: flex; flex-direction: column; gap: 6px; }
+.result-item {
+border: 1px solid #e2e8f0; border-radius: 5px; padding: 8px 10px;
+background: #fff; transition: all 0.15s;
+}
+.result-item.match { border-color: #10b981; background: #f0fdf4; }
+.result-item.weak { opacity: 0.6; }
+.result-item .header {
+display: flex; justify-content: space-between; align-items: center;
+margin-bottom: 3px;
+}
+.result-item .pname { font-weight: 700; font-size: 13px; color: #0f172a; }
+.result-item .epsilon {
+font-family: "Courier New", monospace; font-size: 12px; font-weight: 700;
+padding: 1px 6px; border-radius: 3px; background: #e2e8f0; color: #475569;
+}
+.result-item.match .epsilon { background: #10b981; color: #fff; }
+.result-item .formula {
+font-family: "Courier New", monospace; font-size: 10.5px; color: #64748b;
+}
+.result-item .tok-main { color: #b45309; font-weight: 700; }
+.result-item .tok-comp { color: #4338ca; font-weight: 700; }
+.result-item .tok-plain { color: #1e293b; }
+.result-item .bar-bg {
+height: 4px; background: #f1f5f9; border-radius: 2px;
+margin-top: 4px; overflow: hidden;
+}
+.result-item .bar-fg {
+height: 100%; background: linear-gradient(90deg, #10b981, #059669);
+border-radius: 2px; transition: width 0.3s;
+}
+
+/* ========== History ========== */
+.history-item {
+border: 1px solid #e2e8f0; border-radius: 5px; padding: 8px 10px;
+margin-bottom: 6px; font-size: 11px; background: #fff;
+}
+.history-item .h-time { color: #64748b; font-size: 10px; margin-bottom: 3px; }
+.history-item .h-selections {
+font-family: "Courier New", monospace; color: #0f172a; margin-bottom: 3px;
+}
+.history-item .h-top {
+color: #047857; font-size: 11px;
+}
+.history-item .h-top b { color: #065f46; }
+.history-item .h-actions { margin-top: 4px; display: flex; gap: 4px; }
+.history-item .h-actions button {
+font-size: 10px; padding: 2px 6px; border: 1px solid #cbd5e1;
+background: #fff; border-radius: 3px; cursor: pointer; color: #475569;
+}
+.history-item .h-actions button:hover { background: #f8fafc; }
+
+.empty-state {
+text-align: center; color: #94a3b8; font-size: 12px;
+padding: 20px; font-style: italic;
+}
+
+/* Toast */
+.toast {
+position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+background: #0f172a; color: #fff; padding: 8px 16px; border-radius: 5px;
+font-size: 13px; opacity: 0; transition: opacity 0.2s; z-index: 1000;
+pointer-events: none;
+}
+.toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+<!-- Top bar -->
+<div class="topbar">
+<div>
+<h1>🩺 知医邦 AI 中医脉诊自测工具</h1>
+<div class="meta">10 维度勾选 · 自动匹配 28 脉 · 本地运行,数据存浏览器</div>
+</div>
+<div class="actions">
+<a href="index.html" class="btn btn-back">🏠 返回首页</a>
+<button class="btn" onclick="saveCurrent()">💾 保存当前</button>
+<button class="btn btn-primary" onclick="loadDemo()">📋 加载示例</button>
+<button class="btn btn-danger" onclick="clearAll()">🗑️ 清空</button>
+</div>
+</div>
+
+<div class="layout">
+<!-- Left: Form -->
+<div>
+<div class="panel">
+<h2>📝 把脉评分 · 在指下感觉最贴近的选项上点一下</h2>
+
+<!-- 脉位 -->
+<div class="category cat-position">
+<h3>一、脉 位 <span class="badge">位置</span></h3>
+<div class="dims">
+<div class="dim">
+<div class="dtitle">A 深度 <span class="dlabel">位置</span></div>
+<div class="opts" id="dim-A"></div>
+</div>
+<div class="dim">
+<div class="dtitle">B 长度 <span class="dlabel">位置</span></div>
+<div class="opts" id="dim-B"></div>
+</div>
+</div>
+</div>
+
+<!-- 脉数 -->
+<div class="category cat-rate">
+<h3>二、脉 数 <span class="badge">频率</span></h3>
+<div class="dims">
+<div class="dim">
+<div class="dtitle">C 频率(次/分) <span class="dlabel">频率</span></div>
+<div class="opts" id="dim-C"></div>
+</div>
+<div class="dim">
+<div class="dtitle">D 节律 <span class="dlabel">频率</span></div>
+<div class="opts" id="dim-D"></div>
+</div>
+</div>
+</div>
+
+<!-- 脉形 -->
+<div class="category cat-shape">
+<h3>三、脉 形 <span class="badge">形状</span></h3>
+<div class="dims">
+<div class="dim">
+<div class="dtitle">E 宽度 <span class="dlabel">形状</span></div>
+<div class="opts" id="dim-E"></div>
+</div>
+<div class="dim">
+<div class="dtitle">F 紧度 <span class="dlabel">形状</span></div>
+<div class="opts" id="dim-F"></div>
+</div>
+<div class="dim">
+<div class="dtitle">G 硬度 <span class="dlabel">形状</span></div>
+<div class="opts" id="dim-G"></div>
+</div>
+</div>
+</div>
+
+<!-- 脉势 -->
+<div class="category cat-force">
+<h3>四、脉 势 <span class="badge">动态</span></h3>
+<div class="dims">
+<div class="dim">
+<div class="dtitle">H 流利度 <span class="dlabel">动态</span></div>
+<div class="opts" id="dim-H"></div>
+</div>
+<div class="dim">
+<div class="dtitle">I 力度 <span class="dlabel">动态</span></div>
+<div class="opts" id="dim-I"></div>
+</div>
+<div class="dim">
+<div class="dtitle">J 坡度 <span class="dlabel">动态</span></div>
+<div class="opts" id="dim-J"></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- Right: Result + History -->
+<div class="result-panel">
+<div class="panel">
+<h2>📊 匹配结果(按 ∈ 降序)</h2>
+<div class="selection-summary" id="summary"></div>
+<div class="result-list" id="results" style="margin-top:8px;"></div>
+</div>
+
+<div class="panel">
+<h2>📚 历史记录(本地存储)</h2>
+<div id="history"></div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============== Data: 10 dimensions ==============
+const DIMS = {
+A: { name: '深度', options: [
+{ code: 'AA', desc: '浅:触皮即得,重按反而减弱' },
+{ code: 'AB', desc: '深:轻按不得,重按始得' },
+{ code: 'AC', desc: '极深:重压着骨乃得' },
+{ code: 'AD', desc: '不深不浅:轻按重按皆有不减' },
+]},
+B: { name: '长度', options: [
+{ code: 'BA', desc: '短:三指挤拢,食/无名指无脉' },
+{ code: 'BB', desc: '长:三指分开仍能感到脉搏' },
+{ code: 'BC', desc: '不长不短:并拢有,分开即无' },
+]},
+C: { name: '频率', options: [
+{ code: 'CA', desc: '慢:< 60 次/分' },
+{ code: 'CB', desc: '稍慢:60 ~ 69' },
+{ code: 'CC', desc: '快:90 ~ 119' },
+{ code: 'CD', desc: '极快:≥ 120' },
+{ code: 'CE', desc: '不快不慢:70 ~ 89(中性)' },
+]},
+D: { name: '节律', options: [
+{ code: 'DA', desc: '不齐:杂乱无章,参差不齐' },
+{ code: 'DB', desc: '停顿:有卡顿、停跳歇止' },
+{ code: 'DC', desc: '均匀:跳动平稳,无卡停' },
+]},
+E: { name: '宽度', options: [
+{ code: 'EA', desc: '宽:血管如条带,切向宽大' },
+{ code: 'EB', desc: '细:血管如丝线,切向细小' },
+{ code: 'EC', desc: '中:无明显宽细' },
+]},
+F: { name: '紧度', options: [
+{ code: 'FA', desc: '紧:紧绷,左右弹指,如绳索' },
+{ code: 'FB', desc: '空:中空,稍按即瘪,如葱管' },
+{ code: 'FC', desc: '中:无中空或紧绷感' },
+]},
+G: { name: '硬度', options: [
+{ code: 'GA', desc: '硬:发硬挺然,如按琴弦' },
+{ code: 'GB', desc: '软:柔软若有若无,如触水面' },
+{ code: 'GC', desc: '中:不硬不软弹性正常' },
+]},
+H: { name: '流利度', options: [
+{ code: 'HA', desc: '滑利:血流快速、匀速、滑利' },
+{ code: 'HB', desc: '艰涩:血流慢、变速、艰涩' },
+{ code: 'HC', desc: '中:无明显流速变化' },
+]},
+I: { name: '力度', options: [
+{ code: 'IA', desc: '无力:跳动幅度小,应指无力' },
+{ code: 'IB', desc: '有力:跳动幅度大,应指有力' },
+{ code: 'IC', desc: '均衡:无明显幅度力度变化' },
+]},
+J: { name: '坡度', options: [
+{ code: 'JA', desc: '势缓:来如登山,去如山崩' },
+{ code: 'JB', desc: '势急:来如山倒,去如抽丝' },
+{ code: 'JC', desc: '从容和缓:无来去异常' },
+]},
+};
+
+// ============== Data: 28 pulse formulas ==============
+const PULSES = [
+{ name: '浮脉', formula: 'AA', group: '单脉' },
+{ name: '沉脉', formula: 'AB', group: '单脉' },
+{ name: '伏脉', formula: 'AC', group: '单脉' },
+{ name: '迟脉', formula: 'CA', group: '单脉' },
+{ name: '数脉', formula: 'CC', group: '单脉' },
+{ name: '疾脉', formula: 'CD', group: '单脉' },
+{ name: '缓脉', formula: '{CB}+JA+(IA)', group: '复合脉' },
+{ name: '滑脉', formula: '{HA}+IB+(CC)', group: '复合脉' },
+{ name: '涩脉', formula: '{HB}+JA+EB+(DA)+(BA)', group: '复合脉' },
+{ name: '虚脉', formula: '{IA}+GB+(EA)+(AA)', group: '复合脉' },
+{ name: '实脉', formula: '{IB}+GA+(EA)+(BB)', group: '复合脉' },
+{ name: '短脉', formula: '{BA}+HB+(IA)+(CA)+(JA)', group: '复合脉' },
+{ name: '长脉', formula: '{BB}+IB+(EA)+(AB)+(CC)', group: '复合脉' },
+{ name: '大脉', formula: '{EA}+BB+(JA)+(IB)', group: '复合脉' },
+{ name: '细脉', formula: '{EB}+IA+(AB)', group: '复合脉' },
+{ name: '弦脉', formula: '{GA}+BB+(IB)', group: '复合脉' },
+{ name: '濡脉', formula: '{GB}+AA+(EB)+(IA)', group: '复合脉' },
+{ name: '代脉', formula: '{DB}+CA+(IA)+(DA)+(CB)', group: '复合脉' },
+{ name: '芤脉', formula: '{FB}+AA+(EA)+(GB)+(IA)', group: '复合脉' },
+{ name: '散脉', formula: 'AA+DA+(IA)+(FB)+(EA)', group: '复合脉' },
+{ name: '牢脉', formula: 'AB+BB+(IB)+(EA)+(GA)', group: '复合脉' },
+{ name: '动脉', formula: '{BA}+HA+(CC)+(IB)+(DA)', group: '复合脉' },
+{ name: '弱脉', formula: 'GB+AB+(EB)+(IA)', group: '复合脉' },
+{ name: '微脉', formula: 'EB+IA+(GB)+(AA)', group: '复合脉' },
+{ name: '洪脉', formula: '{EA}+JB+IB+(AA)+(CC)', group: '复合脉' },
+{ name: '紧脉', formula: '{FA}+IB+(BB)+(JB)+(CC)', group: '复合脉' },
+{ name: '革脉', formula: 'GA+AA+(FB)+(EA)+(IA)', group: '复合脉' },
+{ name: '结脉', formula: '{DA}+CA+(JA)+(DB)+(CB)', group: '复合脉' },
+{ name: '促脉', formula: '{DA}+CC+(JB)+(DB)', group: '复合脉' },
+{ name: '平脉', formula: '(CB)+(AD)+(BC)+(CE)+(DC)+(EC)+(FC)+(GC)+(HC)+(JC)+(IC)', group: '复合脉' },
+];
+
+// Parse formula into list of {code, weight, dimension}
+function parseFormula(s) {
+const features = [];
+const regex = /(\{|$)([A-J][A-E])(\}|$)|([A-J][A-E])/g;
+let m;
+while ((m = regex.exec(s)) !== null) {
+if (m[1] === '{') {
+features.push({ code: m[2], weight: 2, dim: m[2][0] });
+} else if (m[1] === '(') {
+features.push({ code: m[2], weight: 0.5, dim: m[2][0] });
+} else {
+features.push({ code: m[4], weight: 1, dim: m[4][0] });
+}
+}
+return features;
+}
+
+// Calculate epsilon for a pulse given user selections
+function calcEpsilon(pulse, selections) {
+const features = parseFormula(pulse.formula);
+let positive = 0;
+let negative = 0;
+let weightedSum = 0;
+
+for (const f of features) {
+const userSel = selections[f.dim];
+if (userSel === f.code) {
+positive += 1;
+weightedSum += f.weight;
+} else if (userSel !== undefined) {
+negative += 1;
+}
+}
+
+if (positive === 0 && negative === 0) return 0;
+
+const e = Math.E;
+return (weightedSum * e - negative) / (positive + negative + 1.5);
+}
+
+// Format formula with HTML highlighting
+function formatFormula(s) {
+return s
+.replace(/\{([A-J][A-E])\}/g, '<span class="tok-main">{$1}</span>')
+.replace(/$([A-J][A-E])$/g, '<span class="tok-comp">($1)</span>')
+.replace(/([A-J])([A-E])(?![}])/g, '<span class="tok-plain">$1$2</span>');
+}
+
+// ============== State ==============
+let selections = JSON.parse(localStorage.getItem('pulse-selections') || '{}');
+let history = JSON.parse(localStorage.getItem('pulse-history') || '[]');
+
+// ============== Render ==============
+function renderDims() {
+for (const [dimKey, dim] of Object.entries(DIMS)) {
+const container = document.getElementById('dim-' + dimKey);
+container.innerHTML = '';
+for (const opt of dim.options) {
+const div = document.createElement('div');
+div.className = 'opt';
+if (selections[dimKey] === opt.code) div.classList.add('selected');
+div.innerHTML = '<span class="code">' + opt.code + '</span><span class="desc">' + opt.desc + '</span>';
+div.onclick = () => {
+if (selections[dimKey] === opt.code) {
+delete selections[dimKey];
+} else {
+selections[dimKey] = opt.code;
+}
+saveSelections();
+renderDims();
+renderResults();
+};
+container.appendChild(div);
+}
+}
+}
+
+function renderSummary() {
+const entries = Object.entries(selections).sort(([a], [b]) => a.localeCompare(b));
+const codes = entries.map(([k, v]) => '<span class="sel-code">' + v + '</span>');
+const el = document.getElementById('summary');
+if (codes.length === 0) {
+el.innerHTML = '<span class="empty">尚未选择任何维度</span>';
+} else {
+el.innerHTML = '<b>当前选择:</b> ' + codes.join(' · ');
+}
+}
+
+function renderResults() {
+renderSummary();
+const container = document.getElementById('results');
+if (Object.keys(selections).length === 0) {
+container.innerHTML = '<div class="empty-state">在左侧勾选 10 个维度的选项,这里会自动算出最匹配的脉象 ✨</div>';
+return;
+}
+
+const results = PULSES.map(p => ({
+...p,
+epsilon: calcEpsilon(p, selections),
+})).sort((a, b) => b.epsilon - a.epsilon);
+
+container.innerHTML = '';
+
+for (const r of results) {
+const div = document.createElement('div');
+const isMatch = r.epsilon >= 1;
+div.className = 'result-item' + (isMatch ? ' match' : ' weak');
+const pct = Math.max(0, Math.min(100, (r.epsilon / 3) * 100));
+div.innerHTML =
+'<div class="header">' +
+'<span class="pname">' + r.name + ' <span style="font-size:10px;color:#94a3b8;font-weight:normal;">' + r.group + '</span></span>' +
+'<span class="epsilon">∈ = ' + r.epsilon.toFixed(2) + '</span>' +
+'</div>' +
+'<div class="formula">' + formatFormula(r.formula) + '</div>' +
+'<div class="bar-bg"><div class="bar-fg" style="width:' + pct + '%"></div></div>';
+container.appendChild(div);
+}
+}
+
+function renderHistory() {
+const container = document.getElementById('history');
+if (history.length === 0) {
+container.innerHTML = '<div class="empty-state">还没有历史记录<br><br>把完一次脉点 💾 保存,会自动存档在这里</div>';
+return;
+}
+container.innerHTML = '';
+for (let i = history.length - 1; i >= 0; i--) {
+const h = history[i];
+const div = document.createElement('div');
+div.className = 'history-item';
+const codeList = Object.entries(h.selections)
+.sort(([a], [b]) => a.localeCompare(b))
+.map(([k, v]) => v)
+.join(' · ');
+div.innerHTML =
+'<div class="h-time">' + h.time + '</div>' +
+'<div class="h-selections">' + codeList + '</div>' +
+'<div class="h-top">匹配脉象: <b>' + h.topMatch + '</b>' + (h.epsilon ? ' (∈ = ' + h.epsilon + ')' : '') + '</div>' +
+'<div class="h-actions">' +
+'<button onclick="restoreHistory(' + i + ')">↩️ 还原</button>' +
+'<button onclick="deleteHistory(' + i + ')">🗑️ 删除</button>' +
+'</div>';
+container.appendChild(div);
+}
+}
+
+// ============== Actions ==============
+function saveSelections() {
+localStorage.setItem('pulse-selections', JSON.stringify(selections));
+}
+
+function showToast(msg) {
+const t = document.getElementById('toast');
+t.textContent = msg;
+t.classList.add('show');
+setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+function saveCurrent() {
+if (Object.keys(selections).length === 0) {
+showToast('⚠️ 没有选择可保存');
+return;
+}
+const results = PULSES.map(p => ({ name: p.name, epsilon: calcEpsilon(p, selections) }))
+.sort((a, b) => b.epsilon - a.epsilon);
+const top = results[0];
+history.push({
+time: new Date().toLocaleString('zh-CN', { hour12: false }),
+selections: { ...selections },
+topMatch: top.epsilon >= 1 ? top.name : '无明确匹配',
+epsilon: top.epsilon.toFixed(2),
+});
+localStorage.setItem('pulse-history', JSON.stringify(history));
+renderHistory();
+showToast('💾 已保存到历史');
+}
+
+function clearAll() {
+if (!confirm('确定清空当前选择和所有历史记录?')) return;
+selections = {};
+history = [];
+localStorage.removeItem('pulse-selections');
+localStorage.removeItem('pulse-history');
+renderDims();
+renderResults();
+renderHistory();
+showToast('🗑️ 已清空');
+}
+
+function loadDemo() {
+selections = {
+A: 'AA', B: 'BB', C: 'CC', D: 'DC', E: 'EA',
+F: 'FC', G: 'GA', H: 'HA', I: 'IB', J: 'JB'
+};
+saveSelections();
+renderDims();
+renderResults();
+showToast('📋 已加载示例数据(浮长数滑弦脉特征)');
+}
+
+function restoreHistory(i) {
+selections = { ...history[i].selections };
+saveSelections();
+renderDims();
+renderResults();
+showToast('↩️ 已还原历史记录');
+}
+
+function deleteHistory(i) {
+history.splice(i, 1);
+localStorage.setItem('pulse-history', JSON.stringify(history));
+renderHistory();
+showToast('🗑️ 已删除');
+}
+
+// Init
+renderDims();
+renderResults();
+renderHistory();
+</script>
+</body>
+</html>

@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>12 周脉诊学习计划 - 知医邦 AI 中医脉诊</title>
+<style>
+* { box-sizing: border-box; }
+html, body {
+margin: 0; padding: 0;
+font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+min-height: 100vh;
+color: #1f2937;
+}
+.wrap { max-width: 780px; margin: 0 auto; padding: 32px 20px; }
+.header { text-align: center; margin-bottom: 28px; }
+.header h1 { font-size: 24px; margin: 0 0 6px 0; color: #92400e; }
+.header .sub { font-size: 13px; color: #78716c; margin-bottom: 16px; }
+.back-link {
+display: inline-block; font-size: 13px; color: #d97706;
+text-decoration: none; margin-bottom: 8px;
+}
+.back-link:hover { text-decoration: underline; }
+
+.phase-title {
+font-size: 16px; font-weight: 700; color: #fff;
+background: linear-gradient(90deg, #d97706, #b45309);
+padding: 8px 16px; border-radius: 8px 8px 0 0; margin: 24px 0 0 0;
+display: flex; align-items: center; gap: 8px;
+}
+.phase-title .emoji { font-size: 20px; }
+
+.week-card {
+background: #fff; border-radius: 0 0 8px 8px;
+padding: 16px 20px; margin-bottom: 4px;
+border-left: 4px solid #fcd34d;
+box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+}
+.week-card h3 {
+margin: 0 0 8px 0; font-size: 14px; color: #1f2937;
+display: flex; align-items: center; gap: 8px;
+}
+.week-card h3 .week-num {
+background: #fef3c7; color: #92400e; font-size: 12px;
+padding: 2px 8px; border-radius: 10px; font-weight: 600;
+}
+.week-card .goals {
+margin: 0; padding-left: 20px; font-size: 13px; color: #475569; line-height: 1.8;
+}
+.week-card .goals li b { color: #1f2937; }
+.week-card .tags { margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; }
+.week-card .tag {
+display: inline-block; font-size: 11px; padding: 2px 8px;
+border-radius: 10px; background: #fef3c7; color: #92400e;
+}
+.week-card .tag.practice { background: #dbeafe; color: #1e40af; }
+.week-card .tag.theory { background: #f3e8ff; color: #6b21a8; }
+.week-card .tag.test { background: #d1fae5; color: #065f46; }
+
+.tips {
+background: #fff; border-radius: 10px; padding: 16px 20px;
+margin-top: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+.tips h2 { font-size: 15px; margin: 0 0 10px 0; color: #92400e; }
+.tips ul { margin: 0; padding-left: 20px; font-size: 13px; color: #475569; line-height: 2; }
+
+.footer {
+text-align: center; margin-top: 24px;
+color: #94a3b8; font-size: 11px;
+}
+
+@media (max-width: 480px) {
+.wrap { padding: 20px 14px; }
+.header h1 { font-size: 20px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="header">
+<a href="index.html" class="back-link">🏠 返回首页</a>
+<h1>📚 12 周脉诊学习计划</h1>
+<div class="sub">循序渐进，从指法基础到临证实战，每天投入 30 分钟</div>
+</div>
+
+<!-- 第一阶段 -->
+<div class="phase-title"><span class="emoji">🔰</span>第一阶段：入门奠基（第 1–4 周）</div>
+
+<div class="week-card">
+<h3><span class="week-num">第 1 周</span>认识脉诊基础</h3>
+<ul class="goals">
+<li>阅读 <b>《脉经·序》</b>，理解"在心易了，指下难明"的含义</li>
+<li>学习寸关尺三部定位法：中指找关（桡骨茎突）、食指按寸、无名指按尺</li>
+<li>练习三指并拢的指腹触感，体会轻按（浮取）与重按（沉取）的差异</li>
+<li>每天在自己手腕上练习 10 分钟指位</li>
+</ul>
+<div class="tags">
+<span class="tag theory">理论</span>
+<span class="tag practice">指法</span>
+</div>
+</div>
+
+<div class="week-card">
+<h3><span class="week-num">第 2 周</span>掌握 10 维度量表</h3>
+<ul class="goals">
+<li>熟记 10 个维度的名称和含义：深度、长度、频率、节律、宽度、紧度、硬度、流利度、力度、坡度</li>
+<li>理解每个维度对应的编码（AA、AB、BA 等）</li>
+<li>打开 <b>评分卡（card.html）</b>，对着量表逐条做阅读理解</li>
+<li>用 <b>自测工具</b> 的「加载示例」功能，观察不同选项组合的结果</li>
+</ul>
+<div class="tags">
+<span class="tag theory">量表</span>
+<span class="tag test">工具</span>
+</div>
+</div>
+
+<div class="week-card">
+<h3><span class="week-num">第 3 周</span>六大单脉辨识</h3>
+<ul class="goals">
+<li>集中学习 <b>浮、沉、伏、迟、数、疾</b> 六个单脉</li>
+<li>理解单脉的特征最简单（只有 1 个维度），辨识度最高</li>
+<li>在自测工具里只勾选对应维度，观察 ∈ 值变化</li>
+<li>尝试在自己/家人手腕上感受浮沉迟数的差异</li>
+</ul>
+<div class="tags">
+<span class="tag theory">单脉</span>
+<span class="tag practice">实操</span>
+</div>
+</div>
+
+<div class="week-card">
+<h3><span class="week-num">第 4 周</span>第一轮自测</h3>
+<ul class="goals">
+<li>打开自测工具，脱离资料独立完成 10 维度勾选</li>
+<li>复习前 3 周内容，确保六个单脉能做到见公式即识脉名</li>
+<li>背诵口诀：<b>"浮浅沉深伏着骨，迟慢数快疾更促"</b></li>
+<li>把第一阶段笔记整理到评分卡上</li>
+</ul>
+<div class="tags">
+<span class="tag test">自测</span>
+<span class="tag theory">复习</span>
+</div>
+</div>
+
+<!-- 第二阶段 -->
+<div class="phase-title"><span class="emoji">🎯</span>第二阶段：复合脉攻关（第 5–8 周）</div>
+
+<div class="week-card">
+<h3><span class="week-num">第 5 周</span>脉形三要素 + 滑涩辨</h3>
+<ul class="goals">
+<li>重点学习 <b>宽度(E)、紧度(F)、硬度(G)</b> 三个形状维度</li>
+<li>掌握 <b>滑脉 vs 涩脉</b> 的对照：HA·IB·(CC) vs HB·JA·EB·(DA)(BA)</li>
+<li>体会滑脉"如珠走盘"与涩脉"如刀刮竹"的指感差异</li>
+</ul>
+<div class="tags">
+<span class="tag theory">脉形</span>
+<span class="tag practice">指感</span>
+</div>
+</div>
+
+<div class="week-card">
+<h3><span class="week-num">第 6 周</span>虚实弦濡四脉</h3>
+<ul class="goals">
+<li>对比学习 <b>虚脉 vs 实脉</b>：力度(I)为核心，一软无力一硬有力</li>
+<li>对比学习 <b>弦脉 vs 濡脉</b>：硬度(G)为核心，一硬一软</li>
+<li>理解"弦主肝"的中医临床意义</li>
+<li>在自测工具中反复切换这四个脉的选项组合</li>
+</ul>
+<div class="tags">
+<span class="tag theory">复合脉</span>
+<span class="tag practice">对比</span>
+</div>
+</div>
+
+<div class="week-card">
+<h3><span class="week-num">第 7 周</span>长短大小细 + 节律异常脉</h3>
+<ul class="goals">
+<li>学习 <b>短脉、长脉、大脉、细脉</b>——以长度(B)和宽度(E)为核心</li>
+<li>学习节律异常脉：<b>代脉、结脉、促脉、散脉</b></li>
+<li>理解代·结·促三者的公式差异（DA/DB 的不同组合）</li>
+<li>关注节律维度(D)在复合脉中的重要作用</li>
+</ul>
+<div class="tags">
+<span class="tag theory">复合脉</span>
+<span class="tag practice">节律</span>
+</div>
+</div>
+
+<div class="week-card">
+<h3><span class="week-num">第 8 周</span>芤牢动弱微 + 洪紧革</h3>
+<ul class="goals">
+<li>学习最后一批复合脉：<b>芤、牢、动、弱、微、洪、紧、革</b></li>
+<li>关注特殊特征：芤脉的"中空"(FB)、动脉的"短+滑"(BA+HA)</li>
+<li>完整回顾全部 28 脉的公式，尝试默写</li>
+<li>第二轮自测：随机挑 10 组不同选项，看能否预判结果</li>
+</ul>
+<div class="tags">
+<span class="tag theory">全部28脉</span>
+<span class="tag test">自测</span>
+</div>
+</div>
+
+<!-- 第三阶段 -->
+<div class="phase-title"><span class="emoji">🚀</span>第三阶段：临证强化（第 9–12 周）</div>
+
+<div class="week-card">
+<h3><span class="week-num">第 9 周</span>速度训练</h3>
+<ul class="goals">
+<li>目标：10 维度勾选 + 看结果 ≤ 2 分钟</li>
+<li>反复使用自测工具练手，追求从勾选到判断的流畅度</li>
+<li>尝试给家人朋友把脉，实时录入自测工具</li>
+<li>积累至少 <b>10 条历史记录</b></li>
+</ul>
+<div class="tags">
+<span class="tag practice">速度</span>
+<span class="tag practice">实战</span>
+</div>
+</div>
+
+<div class="week-card">
+<h3><span class="week-num">第 10 周</span>脉名反推训练</h3>
+<ul class="goals">
+<li>反转思维：给出脉名（如"滑脉"），推导出 10 维度应有的选项</li>
+<li>对照公式验证：滑脉→深度？长度？频率？…</li>
+<li>把自测结果与预期答案对比，记录偏差</li>
+<li>重点训练容易混淆的脉（弦 vs 紧、滑 vs 数、虚 vs 弱）</li>
+</ul>
+<div class="tags">
+<span class="tag test">反推</span>
+<span class="tag theory">对比</span>
+</div>
+</div>
+
+<div class="week-card">
+<h3><span class="week-num">第 11 周</span>结合四诊入门</h3>
+<ul class="goals">
+<li>理解脉诊不是孤立的：结合 <b>望（舌象）、闻（声音气味）、问（病史）</b></li>
+<li>学习经典案例：<b>浮脉 + 发热恶寒 = 表证</b>，<b>弦脉 + 胁痛 = 肝郁</b></li>
+<li>复习评分卡上的临床意义栏</li>
+<li>尝试给至少 3 人完整把脉四诊，记录对比</li>
+</ul>
+<div class="tags">
+<span class="tag theory">四诊合参</span>
+<span class="tag practice">实战</span>
+</div>
+</div>
+
+<div class="week-card">
+<h3><span class="week-num">第 12 周</span>总结考核 & 平脉对比</h3>
+<ul class="goals">
+<li>终极考核：不看资料，独立完成一次完整脉诊（勾选→看结果→对照公式）</li>
+<li>特别关注 <b>平脉（常脉）</b> 的公式——全部是伴随症 (XX)，∈ 值不会很高</li>
+<li>理解平脉的意义：健康人 28 脉 ∈ 值均为负或很低，这本身就是诊断信息</li>
+<li>总结 12 周笔记，打印评分卡贴在常看的位置</li>
+</ul>
+<div class="tags">
+<span class="tag test">考核</span>
+<span class="tag theory">总结</span>
+</div>
+</div>
+
+<div class="tips">
+<h2>💡 学习小贴士</h2>
+<ul>
+<li><b>每天坚持 30 分钟</b>比周末突击 3 小时效果好几倍</li>
+<li>把评分卡打印出来贴在诊疗桌旁，随时瞄一眼</li>
+<li>自测工具的历史记录就是你的<b>成长日志</b>，定期回顾</li>
+<li>把脉最重要的是<b>多练</b>——自己的、家人的、朋友的，手腕就是最好的教材</li>
+<li>遇到拿不准的脉象，拍下自测结果，找有经验的中医师请教</li>
+</ul>
+</div>
+
+<div class="footer">
+基于知医邦 AI 脉诊量表 | 12 周计划仅供参考，按自身进度灵活调整
+</div>
+
+</div>
+</body>
+</html>

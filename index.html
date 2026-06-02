@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>知医邦 AI 中医脉诊 · 脉诊学习系统</title>
+<style>
+* { box-sizing: border-box; }
+html, body {
+margin: 0; padding: 0;
+font-family: "PingFang SC", "Microsoft YaHei", -apple-system, sans-serif;
+background: linear-gradient(135deg, #f0f9ff 0%, #faf5ff 100%);
+min-height: 100vh;
+color: #0f172a;
+}
+.wrap {
+max-width: 640px; margin: 0 auto; padding: 32px 20px;
+}
+.header { text-align: center; margin-bottom: 28px; }
+.header h1 {
+font-size: 24px; margin: 0 0 8px 0; color: #0f172a;
+letter-spacing: 1px;
+}
+.header .sub {
+color: #64748b; font-size: 13px;
+}
+.header .pill {
+display: inline-block; margin-top: 10px; padding: 3px 10px;
+background: #fef3c7; color: #92400e; border-radius: 12px;
+font-size: 11px; font-weight: 500;
+}
+.quote-box {
+margin-top: 16px; padding: 14px 18px;
+background: rgba(37,99,235,0.04); border-radius: 10px;
+border-left: 3px solid #93c5fd;
+text-align: center;
+}
+.quote-box p {
+margin: 0; font-style: italic; font-size: 13px; color: #475569; line-height: 1.6;
+}
+.quote-box .author {
+margin-top: 6px; font-size: 11px; color: #94a3b8; text-align: right;
+}
+.card-grid {
+display: grid; gap: 14px; margin-top: 24px;
+}
+.feature-card {
+background: #fff; border-radius: 12px; padding: 20px;
+text-decoration: none; color: inherit;
+box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+border: 1px solid transparent;
+transition: all 0.2s;
+display: block;
+}
+.feature-card:hover {
+transform: translateY(-2px);
+box-shadow: 0 6px 16px rgba(0,0,0,0.1);
+}
+.feature-card.tool { border-left: 5px solid #2563eb; }
+.feature-card.card { border-left: 5px solid #a855f7; }
+.feature-card.plan { border-left: 5px solid #f59e0b; }
+.feature-card.quiz { border-left: 5px solid #10b981; }
+.feature-card.waves { border-left: 5px solid #06b6d4; }
+.feature-card h2 {
+margin: 0 0 6px 0; font-size: 18px;
+display: flex; align-items: center; gap: 8px;
+}
+.feature-card .icon { font-size: 22px; }
+.feature-card .desc {
+color: #475569; font-size: 13px; line-height: 1.6;
+margin-bottom: 10px;
+}
+.feature-card .meta {
+color: #94a3b8; font-size: 11px;
+}
+.feature-card .arrow {
+font-size: 13px; font-weight: 600;
+}
+.feature-card.tool .arrow { color: #2563eb; }
+.feature-card.card .arrow { color: #a855f7; }
+.feature-card.plan .arrow { color: #f59e0b; }
+.feature-card.quiz .arrow { color: #10b981; }
+.feature-card.waves .arrow { color: #06b6d4; }
+
+.info {
+margin-top: 24px; padding: 16px; background: #fff;
+border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+.info h3 {
+margin: 0 0 10px 0; font-size: 14px; color: #0f172a;
+display: flex; align-items: center; gap: 6px;
+}
+.info ol { margin: 0; padding-left: 20px; color: #475569; font-size: 13px; line-height: 1.8; }
+.info ol li b { color: #0f172a; }
+
+.footer {
+text-align: center; margin-top: 24px;
+color: #94a3b8; font-size: 11px; line-height: 1.6;
+}
+.footer a { color: #64748b; text-decoration: none; }
+
+@media (max-width: 480px) {
+.wrap { padding: 20px 14px; }
+.header h1 { font-size: 20px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="header">
+<h1>🩺 知医邦 AI 中医脉诊</h1>
+<div class="sub">10 维度评分 · 自动匹配 28 脉</div>
+<div class="pill">📚 公式来源：知医邦公开 AI 脉诊量表</div>
+<div class="quote-box">
+<p>"脉理精微，其体难辨；在心易了，指下难明"</p>
+<div class="author">—— 《脉经·序》</div>
+</div>
+</div>
+
+<div class="card-grid">
+<a href="tool.html" class="feature-card tool">
+<h2><span class="icon">🎯</span>自测工具</h2>
+<div class="desc">交互式 10 维度评分，勾选后自动算出 28 脉的匹配度(∈ 值)，含本地存档。</div>
+<div class="meta">⭐ 主力工具，推荐先打开这个</div>
+<div class="arrow">点击进入 →</div>
+</a>
+
+<a href="card.html" class="feature-card card">
+<h2><span class="icon">📄</span>评分卡（可打印）</h2>
+<div class="desc">A4 双面排版，10 维度评分卡 + 28 脉公式速查，适合打印贴在诊疗桌旁。</div>
+<div class="meta">📠 浏览器打开后按 Ctrl+P 打印</div>
+<div class="arrow">点击进入 →</div>
+</a>
+
+<a href="plan.html" class="feature-card plan">
+<h2><span class="icon">📚</span>12 周学习计划</h2>
+<div class="desc">循序渐进的学习路径，从指法基础到临证实战，每周目标明确。</div>
+<div class="meta">📅 建议每天投入 30 分钟</div>
+<div class="arrow">点击进入 →</div>
+</a>
+
+<a href="quiz.html" class="feature-card quiz">
+<h2><span class="icon">✏️</span>自测题模式</h2>
+<div class="desc">根据脉名反推 10 维度，检验掌握程度，支持基础 / 中级 / 高级三种难度。</div>
+<div class="meta">🧠 学完一周后来自测检验</div>
+<div class="arrow">点击进入 →</div>
+</a>
+
+<a href="waves.html" class="feature-card waves">
+<h2><span class="icon">📊</span>脉象波形图</h2>
+<div class="desc">SVG 可视化理解脉象特征，包含 10 种常用脉的波形示意和对比分析。</div>
+<div class="meta">🎨 直观感受脉象差异</div>
+<div class="arrow">点击进入 →</div>
+</a>
+</div>
+
+<div class="info">
+<h3>🎓 怎么用</h3>
+<ol>
+<li>点 <b>自测工具</b>，把完脉后勾 10 个维度的感觉</li>
+<li>右侧自动出 28 脉匹配度，绿色 = 成立（∈ ≥ 1）</li>
+<li>觉得有意义可以 <b>💾 存进历史</b>，浏览器本地保存</li>
+<li>想练手时打开 <b>评分卡</b>，对着公式反推脉象</li>
+</ol>
+</div>
+
+<div class="info">
+<h3>⚠️ 一点提醒</h3>
+<ol>
+<li>工具算的是<b>数学匹配度</b>，不是临床结论，得结合症状、舌象</li>
+<li>数据存浏览器 LocalStorage，<b>完全本地</b>，不上传任何东西</li>
+</ol>
+</div>
+
+<div class="footer">
+公式与量表来源：知医邦（李华渊）<br>
+本站仅供学习参考
+</div>
+
+</div>
+</body>
+</html>
